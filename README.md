@@ -1,5 +1,34 @@
 # Client-level calibration of a federated heart failure mortality model
 
+[![CI](https://github.com/aqazza1/fl-hf-client-calibration/actions/workflows/ci.yml/badge.svg)](https://github.com/aqazza1/fl-hf-client-calibration/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24137660.svg)](https://doi.org/10.5281/zenodo.24137660)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)
+
+**A federated model can look well calibrated overall and still be miscalibrated inside individual hospitals.** This repository contains a small, dependency-light NumPy toolkit for measuring that gap and for comparing ways to repair it after temporal shift: federated recalibration, local recalibration, personalized intercepts, and federated Newton iterations (exact pooled-Newton updates from per-client gradient and Hessian sums).
+
+## Try it in 30 seconds (no data needed)
+
+```
+git clone https://github.com/aqazza1/fl-hf-client-calibration
+cd fl-hf-client-calibration
+python -m pip install -r requirements.txt
+python demo_synthetic.py
+```
+
+`demo_synthetic.py` simulates three clients whose baseline risk shifts differently over time and prints calibration-in-the-large, O/E and ICI per client for each updating strategy. The data are simulated and the numbers are illustrative only.
+
+You can also reuse the core directly:
+
+```python
+import numpy as np
+import calib_core as cc
+
+# each client contributes (linear predictor, outcome); only gradient/Hessian sums are shared
+coef, rounds = cc.federated_newton([(eta1, y1), (eta2, y2)], n_par=1)  # federated offset
+print(cc.calibration(y1, cc.sigmoid(eta1 + coef[0])))                  # CITL, slope, O/E, ICI
+```
+
 Code for the manuscript:
 
 > Dawod AA, Qazza A, Qazza R. *Client-Level Calibration of a Federated Mortality Prediction Model under Temporal Shift: Local, Federated and Personalized Updating in Heart Failure.* (submitted)
